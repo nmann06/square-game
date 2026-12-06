@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#14271f">
   <title>Square Game</title>
-  <link rel="stylesheet" href="/square-game/styles.css?v=move-hints-1">
+  <link rel="stylesheet" href="/square-game/styles.css?v=join-help-1">
   <script>try { if (localStorage.getItem('square-account-token')) { document.documentElement.classList.add('account-restoring'); const settings = JSON.parse(localStorage.getItem('square-account-settings')) || {}; if (settings.language === 'zh') document.documentElement.lang = 'zh-CN'; for (const [name, value] of Object.entries(settings.tileColors || {})) if (/^#[0-9a-f]{6}$/i.test(value)) document.documentElement.style.setProperty('--tile-' + name, value); } } catch {}</script>
   <script src="/square-game/config.js"></script>
-  <script src="/square-game/i18n.js?v=move-hints-1" defer></script>
-  <script src="/square-game/app.js?v=move-hints-1" defer></script>
-  <script src="/square-game/tutorial.js?v=move-hints-1" defer></script>
+  <script src="/square-game/i18n.js?v=join-help-1" defer></script>
+  <script src="/square-game/app.js?v=join-help-1" defer></script>
+  <script src="/square-game/tutorial.js?v=join-help-1" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -119,6 +119,8 @@
           <h2 data-i18n="room.joinTitle">Join this room</h2>
           <label id="join-name-field"><span data-i18n="setup.yourName">Your name</span> <input id="join-name" maxlength="30" placeholder="Player two" data-i18n-placeholder="room.playerTwo" autocomplete="name"></label>
           <button id="join-button" class="primary" data-i18n="room.joinGame">Join game</button>
+          <p id="join-sign-in" class="fine hidden" data-i18n-html="room.signIn">Sign in to play day-length games. <a href="/square-game/account" target="_blank" rel="noopener">Sign in</a>, then return here.</p>
+          <p id="join-name-required" class="fine hidden" data-i18n-html="room.nameRequired">Choose your name in <a href="/square-game/account" target="_blank" rel="noopener">your account</a>, then return here to join.</p>
         </div>
         <div id="waiting-panel" class="card-panel waiting-panel hidden"><div class="pulse"></div><div><h2 data-i18n="room.ready">Room is ready</h2><p data-i18n="room.readyHelp">Share the invite link with your opponent. The game begins when they join.</p></div></div>
         <div id="invite-panel" class="card-panel invite-panel hidden">

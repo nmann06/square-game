@@ -160,7 +160,7 @@ function render() {
   $('room-heading').textContent = room.status === 'waiting' ? t('room.waiting') : room.status === 'finished' ? t('room.complete') : room.status === 'paused' ? t('room.paused') : currentIsYou() ? t('room.yourMove') : t('room.theirMove', { name: room.players[room.current]?.name });
   $('room-subtitle').textContent = `${t('room.perTurn', { timer: formatTimer(room.timerSeconds) })} · ${room.mode === 'ai' ? t('room.bot', { difficulty: t(`difficulty.${room.difficulty}`) }) : t('room.players', { n: room.players.length })}`;
   show('copy-link', room.mode !== 'ai');
-  show('join-panel', room.status === 'waiting' && !room.players.some(p => p.isYou));
+  renderJoinPanel();
   show('waiting-panel', room.status === 'waiting' && room.players.some(p => p.isYou));
   show('invite-panel', room.status === 'waiting' && Boolean(room.invites));
   if (room.invites) {
@@ -168,8 +168,6 @@ function render() {
     $('invite-status').textContent = room.invites.length ? t('room.inviteSent', { emails: room.invites }) : '';
   }
   show('delete-room', room.status === 'waiting' && room.players.length === 1 && room.players[0].isYou);
-  show('room-sign-in', room.timerSeconds >= 86400 && !room.players.some(p => p.isYou));
-  $('join-button').disabled = (room.timerSeconds >= 86400 && !accountToken) || (Boolean(signedInEmail) && !savedProfile.name);
   renderPauseControls();
   show('game-panel', room.status !== 'waiting');
   if (room.status === 'waiting') return;
@@ -368,7 +366,24 @@ function renderAccountAppearance() {
   show('create-name-field', !signedIn); show('join-name-field', !signedIn);
   show('profile-required', signedIn && !savedProfile.name);
   $('create-button').disabled = busy || (signedIn && !savedProfile.name);
-  if (room) $('join-button').disabled = busy || (room.timerSeconds >= 86400 && !accountToken) || (signedIn && !savedProfile.name);
+  renderJoinPanel();
+}
+// Day-length rooms need an account, and accounts need a name, before anyone can join.
+function joinBlocker() {
+  if (room.timerSeconds >= 86400 && !accountToken) return 'sign-in';
+  if (signedInEmail && !savedProfile.name) return 'name';
+  return null;
+}
+function joiningRoom() { return room?.status === 'waiting' && !room.players.some(p => p.isYou); }
+function renderJoinPanel() {
+  if (!room) return;
+  const joining = joiningRoom(), blocker = joinBlocker();
+  show('join-panel', joining);
+  show('join-sign-in', blocker === 'sign-in');
+  show('join-name-required', blocker === 'name');
+  // Day-length games recognise players by account, so a signed-out player has to sign in to see their game.
+  show('room-sign-in', blocker === 'sign-in' && !joining && !room.players.some(p => p.isYou));
+  $('join-button').disabled = busy || Boolean(blocker);
 }
 function useAccount(email, profile) {
   if (signedInEmail !== email) savedProfile = blankProfile();
@@ -803,6 +818,12 @@ async function refresh() {
   try { room = (await api(`/api/rooms/${roomId}`)).room; render(); setError('room-error'); }
   catch (error) { setError('room-error', error.message); }
 }
+// Signing in or choosing a name in the account tab unblocks joining once this tab is back in focus.
+window.addEventListener('focus', () => {
+  if (!joiningRoom() || !joinBlocker()) return;
+  accountToken = localStorage.getItem('square-account-token');
+  refreshAccount().catch(console.error);
+});
 
 $('timer-slider').addEventListener('input', event => {
   timerSeconds = Number(event.target.value) * 60;
